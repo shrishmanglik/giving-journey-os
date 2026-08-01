@@ -33,4 +33,4 @@ The domain layer does not import UI code. API routes validate untrusted input wi
 
 ## Recovery
 
-The deterministic recovery service keeps original and compensating digests distinct, requires a passing dry run and an approver different from the creator, consumes stable operation keys idempotently, and only returns `RECONCILED` after the restored-state digest and complete affected set match. Indeterminate outcomes remain held before retry.
+The deterministic recovery service keeps original and compensating digests distinct, recomputes the approval digest from the plan and independent approver, requires a passing dry run, and consumes stable operation keys idempotently. Execution records a separately supplied provider receipt, observed restored-state digest, and observed affected set; only reconciliation compares those observations with the accepted expected state. Indeterminate or incomplete outcomes remain held before retry.

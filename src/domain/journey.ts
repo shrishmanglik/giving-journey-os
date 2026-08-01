@@ -38,8 +38,16 @@ export type RecoveryPlan = {
   expectedRestoredStateDigest: string;
   restoredStateDigest: string | null;
   affectedRecordIds: readonly ["synthetic-notification-rule"];
+  observedAffectedRecordIds: readonly string[];
+  providerReceiptDigest: string | null;
   reconciledRecordIds: readonly string[];
   appliedOperationKeys: readonly string[];
+};
+
+export type RecoveryObservation = {
+  restoredStateDigest: string;
+  affectedRecordIds: readonly string[];
+  providerReceiptDigest: string;
 };
 
 export type SyntheticJourney = {
@@ -80,6 +88,7 @@ export type SyntheticJourney = {
     unknowns: readonly string[];
   };
   recovery: RecoveryPlan;
+  recoveryObservation: RecoveryObservation;
   journeyDigest: string;
 };
 
@@ -88,6 +97,17 @@ const makeStep = (
   ownerRole: string,
   evidence: string,
 ): JourneyStep => ({ state, ownerRole, evidence, receiptDigest: digest({ state, ownerRole, evidence }) });
+
+export const recoveryApprovalDigest = (
+  plan: Pick<RecoveryPlan, "recoveryId" | "approvedBy" | "createdBy" | "compensatingChangeDigest" | "expectedRestoredStateDigest" | "affectedRecordIds">,
+) => digest({
+  recoveryId: plan.recoveryId,
+  approvedBy: plan.approvedBy,
+  createdBy: plan.createdBy,
+  compensatingChangeDigest: plan.compensatingChangeDigest,
+  expectedRestoredStateDigest: plan.expectedRestoredStateDigest,
+  affectedRecordIds: [...plan.affectedRecordIds].sort(),
+});
 
 export function runSyntheticNotificationJourney(): SyntheticJourney {
   const steps = [
@@ -108,20 +128,31 @@ export function runSyntheticNotificationJourney(): SyntheticJourney {
   const originalChangeDigest = digest({ rule: "synthetic-notification-rule-v1", enabled: true });
   const compensatingChangeDigest = digest({ rule: "synthetic-notification-rule-v1", enabled: false });
   const expectedRestoredStateDigest = digest({ rule: "synthetic-notification-rule-v1", enabled: false, delivered: 0 });
-  const recovery: RecoveryPlan = {
+  const recoveryWithoutApproval: Omit<RecoveryPlan, "approvalDigest"> = {
     recoveryId: "recovery-synthetic-notification-rule-v1",
     state: "READY",
     createdBy: "synthetic-operator-role",
     approvedBy: "synthetic-product-manager-role",
-    approvalDigest: digest({ recoveryId: "recovery-synthetic-notification-rule-v1", approvedBy: "synthetic-product-manager-role" }),
     dryRunDecision: "PASS",
     originalChangeDigest,
     compensatingChangeDigest,
     expectedRestoredStateDigest,
     restoredStateDigest: null,
     affectedRecordIds: ["synthetic-notification-rule"],
+    observedAffectedRecordIds: [],
+    providerReceiptDigest: null,
     reconciledRecordIds: [],
     appliedOperationKeys: [],
+  };
+  const recovery: RecoveryPlan = {
+    ...recoveryWithoutApproval,
+    approvalDigest: recoveryApprovalDigest(recoveryWithoutApproval),
+  };
+  const observedRestoredState = { rule: "synthetic-notification-rule-v1", enabled: false, delivered: 0 };
+  const recoveryObservation: RecoveryObservation = {
+    restoredStateDigest: digest(observedRestoredState),
+    affectedRecordIds: ["synthetic-notification-rule"],
+    providerReceiptDigest: digest({ adapter: "synthetic-provider-observer.v1", observedRestoredState, affectedRecordIds: ["synthetic-notification-rule"] }),
   };
   const withoutDigest = {
     schemaVersion: "v1" as const,
@@ -161,6 +192,7 @@ export function runSyntheticNotificationJourney(): SyntheticJourney {
       unknowns: ["collected revenue", "observed delivery cost", "paid repeat decision"],
     },
     recovery,
+    recoveryObservation,
   };
   return { ...withoutDigest, journeyDigest: digest(withoutDigest) };
 }
@@ -169,21 +201,26 @@ export function advanceRecovery(
   plan: RecoveryPlan,
   action: "EXECUTE" | "RECONCILE",
   operationKey: string,
+  observation?: RecoveryObservation,
 ): RecoveryPlan {
   if (plan.appliedOperationKeys.includes(operationKey)) return plan;
-  if (plan.approvedBy === plan.createdBy || !plan.approvalDigest) {
+  if (plan.approvedBy === plan.createdBy) {
     throw new Error("Recovery requires independent approval.");
   }
+  if (plan.approvalDigest !== recoveryApprovalDigest(plan)) throw new Error("Recovery approval digest mismatch.");
   if (plan.originalChangeDigest === plan.compensatingChangeDigest || plan.dryRunDecision !== "PASS") {
     throw new Error("Compensating change or dry-run contract is invalid.");
   }
 
   if (action === "EXECUTE") {
     if (plan.state !== "READY") throw new Error("Recovery execution requires READY state.");
+    if (!observation?.providerReceiptDigest) throw new Error("Recovery requires an observed provider receipt.");
     return {
       ...plan,
       state: "ROLLED_BACK",
-      restoredStateDigest: plan.expectedRestoredStateDigest,
+      restoredStateDigest: observation.restoredStateDigest,
+      observedAffectedRecordIds: [...observation.affectedRecordIds],
+      providerReceiptDigest: observation.providerReceiptDigest,
       appliedOperationKeys: [...plan.appliedOperationKeys, operationKey],
     };
   }
@@ -193,12 +230,12 @@ export function advanceRecovery(
     throw new Error("Recovery restored-state digest mismatch.");
   }
   const expected = [...plan.affectedRecordIds].sort();
-  const reconciled = [...plan.affectedRecordIds].sort();
-  if (expected.join("|") !== reconciled.join("|")) throw new Error("Recovery affected-set reconciliation failed.");
+  const observed = [...plan.observedAffectedRecordIds].sort();
+  if (expected.join("|") !== observed.join("|")) throw new Error("Recovery affected-set reconciliation failed.");
   return {
     ...plan,
     state: "RECONCILED",
-    reconciledRecordIds: reconciled,
+    reconciledRecordIds: observed,
     appliedOperationKeys: [...plan.appliedOperationKeys, operationKey],
   };
 }

@@ -26,11 +26,11 @@ The distinct review then exposed adjacent checks. Before the corrective implemen
 ```text
 npm.cmd run typecheck       exit 0
 npm.cmd run lint            exit 0
-npm.cmd test                8 files passed; 33 tests passed; exit 0
+npm.cmd test                8 files passed; 34 tests passed; exit 0
 npm.cmd run test:controls   1 file passed; 3 tests passed; exit 0
 npm.cmd run test:controls   1 file passed; 3 tests passed; exit 0 (repeat run)
 npm.cmd run test:mutation   1 file passed; 12 tests passed; exit 0
-npm.cmd run test:recovery   1 file passed; 3 tests passed; exit 0
+npm.cmd run test:recovery   1 file passed; 4 tests passed; exit 0
 npm.cmd run test:security   2 files passed; 10 tests passed; exit 0
 npm.cmd run test:accessibility  2 files passed; 3 tests passed; exit 0
 npm.cmd run build           Next.js 16.2.12; 12 routes; exit 0
@@ -55,7 +55,7 @@ With `next start` serving the production build:
 
 ## Isolated Postgres authority proof
 
-The migration and `supabase/tests/rls_authority_proof.sql` ran against a disposable local Postgres 17 container. The known attacks were observed failing: cross-tenant foreign key, unauthorized-role initiative creation, ownership rewriting, and direct rollback-approval spoofing. An independent product-manager approval succeeded; the original operator could then move the recovery state to `ROLLED_BACK`. The disposable container was removed after the test.
+The migration and tracked `supabase/tests/rls_authority_proof.sql` ran against a disposable local Postgres 17 container. The known attacks were observed failing: cross-tenant foreign key, unauthorized-role initiative creation, ownership rewriting, and direct rollback-approval spoofing. The database recomputed and verified the approval digest against plan, tenant, creator, independent approver, and compensating change; the original operator could then move the recovery state to `ROLLED_BACK`. The disposable container was removed after the test.
 
 ## Fresh-clone proof
 
@@ -65,7 +65,7 @@ The corrected public branch revision was cloned into a newly emptied directory a
 npm.cmd ci                  472 packages added; 0 vulnerabilities; exit 0
 npm.cmd run typecheck       exit 0
 npm.cmd run lint            exit 0
-npm.cmd test                8 files passed; 33 tests passed; exit 0
+npm.cmd test                8 files passed; 34 tests passed; exit 0
 npm.cmd run build           Next.js 16.2.12; 12 routes; exit 0
 next start + GET /api/v1/demo
                             12 rejected bad; 12 passed clean; 24 total

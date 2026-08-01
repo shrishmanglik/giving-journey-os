@@ -26,7 +26,7 @@ export function WorkspaceClient({ scenarios, journey }: { scenarios: ScenarioPai
 
   function runRollback() {
     setRecovery((current) => current.state === "READY"
-      ? advanceRecovery(current, "EXECUTE", "ui-recovery-execute-v1")
+      ? advanceRecovery(current, "EXECUTE", "ui-recovery-execute-v1", journey.recoveryObservation)
       : advanceRecovery(current, "RECONCILE", "ui-recovery-reconcile-v1"));
   }
 

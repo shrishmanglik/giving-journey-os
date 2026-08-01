@@ -63,7 +63,7 @@ There is no runtime AI dependency and no autonomous external action.
 - Typed `POST /api/v1/evaluate` and `GET /api/v1/demo` boundaries.
 - Typed `GET /api/v1/journey` goal→story→release→learning boundary.
 - Dependency sequencing, bounded AI proposal record, accepted synthetic rollout and post-release reconciliation, and held commercial handoff.
-- Idempotent interactive recovery with distinct compensation, dry-run result, independent approval, restored-state digest, and affected-set reconciliation.
+- Idempotent interactive recovery with distinct compensation, dry-run result, approval digest rebound to plan and approver, separately observed restored-state/provider receipt, and exact affected-set reconciliation.
 - Supabase schema with same-tenant composite foreign keys, role-scoped policies, non-reassignable ownership, approval RPC, and enabled/forced RLS on every application table; source contract only.
 - Local unit, UI journey, source guard, RLS contract, typecheck, lint, and build gates.
 

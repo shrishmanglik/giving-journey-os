@@ -35,5 +35,6 @@ describe("Supabase RLS contract", () => {
     expect(migration).toContain("revoke insert, update, delete on public.gj_tenant_members from authenticated, anon;");
     expect(migration).toContain("revoke update (approved_by, approval_digest) on public.gj_rollback_plans from authenticated;");
     expect(migration).toContain("create or replace function public.gj_approve_rollback");
+    expect(migration).toContain("approval_digest = encode(digest(concat_ws('|', current_plan.id::text, target_tenant::text, auth.uid()::text");
   });
 });

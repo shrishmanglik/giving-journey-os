@@ -206,7 +206,7 @@ drop policy if exists gj_audit_member_insert on public.gj_audit_events;
 create policy gj_audit_member_insert on public.gj_audit_events for insert to authenticated
   with check (public.gj_is_tenant_member(tenant_id) and actor_id = auth.uid());
 
-create or replace function public.gj_approve_rollback(target_tenant uuid, target_rollback uuid, target_approval_digest text)
+create or replace function public.gj_approve_rollback(target_tenant uuid, target_rollback uuid)
 returns public.gj_rollback_plans
 language plpgsql
 security definer
@@ -227,15 +227,17 @@ begin
     raise exception 'INDEPENDENT_APPROVAL_REQUIRED';
   end if;
   update public.gj_rollback_plans
-    set approved_by = auth.uid(), approval_digest = target_approval_digest, updated_at = now()
+    set approved_by = auth.uid(),
+        approval_digest = encode(digest(concat_ws('|', current_plan.id::text, target_tenant::text, auth.uid()::text, current_plan.created_by::text, current_plan.compensating_change_digest), 'sha256'), 'hex'),
+        updated_at = now()
     where tenant_id = target_tenant and id = target_rollback
     returning * into current_plan;
   return current_plan;
 end;
 $$;
 
-revoke all on function public.gj_approve_rollback(uuid, uuid, text) from public;
-grant execute on function public.gj_approve_rollback(uuid, uuid, text) to authenticated;
+revoke all on function public.gj_approve_rollback(uuid, uuid) from public;
+grant execute on function public.gj_approve_rollback(uuid, uuid) to authenticated;
 
 revoke insert, update, delete on public.gj_tenant_members from authenticated, anon;
 revoke update on public.gj_growth_initiatives from authenticated;

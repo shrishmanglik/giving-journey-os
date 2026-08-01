@@ -57,7 +57,16 @@ reset role;
 
 set role authenticated;
 set "request.jwt.claim.sub" = '00000000-0000-0000-0000-000000000002';
-select (public.gj_approve_rollback('10000000-0000-0000-0000-000000000001', '50000000-0000-0000-0000-000000000001', 'independent-approval')).recovery_state;
+select (public.gj_approve_rollback('10000000-0000-0000-0000-000000000001', '50000000-0000-0000-0000-000000000001')).recovery_state;
+do $$
+declare stored_digest text;
+declare expected_digest text;
+begin
+  select approval_digest into stored_digest from public.gj_rollback_plans where id = '50000000-0000-0000-0000-000000000001';
+  expected_digest := encode(digest(concat_ws('|', '50000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000001', 'compensating'), 'sha256'), 'hex');
+  if stored_digest <> expected_digest then raise exception 'APPROVAL_DIGEST_BINDING_FAILED'; end if;
+  raise notice 'PASS approval digest is server-bound';
+end $$;
 reset role;
 set role authenticated;
 set "request.jwt.claim.sub" = '00000000-0000-0000-0000-000000000001';
