@@ -59,7 +59,7 @@ The migration and tracked `supabase/tests/rls_authority_proof.sql` ran against a
 
 ## Fresh-clone proof
 
-The corrected public branch revision was cloned into a newly emptied directory at implementation commit `c62bf47548ecb8ea8d00b76f3f926f5fd6e8cf12`.
+The final corrected public branch revision was cloned into a newly emptied directory at implementation commit `4476bf83e166c2907ec27ba86e8fde35a4cedc56`.
 
 ```text
 npm.cmd ci                  472 packages added; 0 vulnerabilities; exit 0
