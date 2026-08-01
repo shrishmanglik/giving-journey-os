@@ -59,20 +59,21 @@ The migration and `supabase/tests/rls_authority_proof.sql` ran against a disposa
 
 ## Fresh-clone proof
 
-The first public branch revision was cloned into a new empty directory at implementation commit `6102237045c1f939ad93b189828b03d823d95c06`.
+The corrected public branch revision was cloned into a newly emptied directory at implementation commit `c62bf47548ecb8ea8d00b76f3f926f5fd6e8cf12`.
 
 ```text
 npm.cmd ci                  472 packages added; 0 vulnerabilities; exit 0
 npm.cmd run typecheck       exit 0
 npm.cmd run lint            exit 0
-npm.cmd test                5 files passed; 20 tests passed; exit 0
-npm.cmd run build           Next.js 16.2.12; 11 routes; exit 0
+npm.cmd test                8 files passed; 33 tests passed; exit 0
+npm.cmd run build           Next.js 16.2.12; 12 routes; exit 0
 next start + GET /api/v1/demo
                             12 rejected bad; 12 passed clean; 24 total
                             digest matched the source-worktree run
+next start + GET /api/v1/journey
+                            12 steps; POST_RELEASE_LEARNING_ACCEPTED
+                            commercial handoff HELD
 ```
-
-This proof predates the independent-review corrections. A new fresh-clone proof is required after the corrected commit is pushed.
 
 ## Proof still outside local authority
 

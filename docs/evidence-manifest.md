@@ -13,8 +13,8 @@ Evidence is separated by authority class. A stronger-looking artifact never subs
 | Responsive browser journey | VERIFIED | Local production browser | 390x844: zero horizontal overflow, zero undersized visible controls, zero console errors/warnings; hold -> pass -> rollback -> reconcile completed; screenshots in `docs/screenshots/` |
 | Typed API and journey boundary | VERIFIED | Local production server | 12 bad rejected / 12 clean passed; metadata-misbound fixture returned 400 with no receipt; `/api/v1/journey` returned 12 ordered steps ending in accepted post-release learning and commercial `HELD` |
 | Tenant and role isolation | VERIFIED | Isolated local Postgres 17 | migration applied; cross-tenant FK, unauthorized role write, ownership rewrite, and approval spoof each failed; independent approval plus operator rollback succeeded |
-| Branch and implementation commit | VERIFIED | Local Git and GitHub refs | `dev/giving-journey-os-initial-build`; implementation proof commit `6102237045c1f939ad93b189828b03d823d95c06` |
-| Fresh-clone reproducibility | VERIFIED | Local clone of GitHub branch | Fresh clone of `6102237045c1f939ad93b189828b03d823d95c06`: `npm ci`, typecheck, lint, 5 files / 20 tests, build, and production API journey passed |
+| Branch and corrected implementation commit | VERIFIED | Local Git and GitHub refs | `dev/giving-journey-os-initial-build`; corrected implementation commit `c62bf47548ecb8ea8d00b76f3f926f5fd6e8cf12` |
+| Fresh-clone reproducibility | VERIFIED | Local clone of GitHub branch | Fresh clone of `c62bf47548ecb8ea8d00b76f3f926f5fd6e8cf12`: `npm ci`, typecheck, lint, 8 files / 33 tests, 12-route build, start, control API, and typed journey passed |
 | Pull request | PENDING | GitHub | filled at closeout |
 | Hosted CI | PENDING | GitHub Actions | one PR validation permitted; zero-step or billing-blocked is not green proof |
 | Deployment | NOT AUTHORIZED | Provider | no deployment requested or performed |
