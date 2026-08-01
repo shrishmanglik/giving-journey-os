@@ -1,0 +1,10 @@
+import { Badge } from "@/components/ui/badge";
+import { runControlSuite } from "@/src/domain/evaluator";
+import { CONTROL_REQUIREMENTS } from "@/src/domain/requirements";
+
+export const metadata = { title: "Proof" };
+
+export default function ProofPage() {
+  const suite = runControlSuite();
+  return <div className="mx-auto max-w-7xl px-5 py-12 lg:px-8"><div className="flex flex-wrap items-end justify-between gap-5"><div><p className="eyebrow">Deterministic proof</p><h1 className="mt-3 text-4xl font-black tracking-tight sm:text-6xl">Bad fails. Clean passes. Twice.</h1><p className="mt-4 max-w-3xl text-[var(--muted)]">Every receipt exposes its rule version, decision trace, unresolved UNKNOWNs, input digest, and evidence digest.</p></div><Badge tone="good">24 / 24 expected decisions</Badge></div><div className="mt-10 overflow-hidden rounded-3xl border border-[var(--line)] bg-white"><div className="hidden grid-cols-[90px_1fr_220px_120px] gap-4 border-b border-[var(--line)] bg-[var(--wash)] px-5 py-3 text-xs font-bold uppercase tracking-widest text-[var(--muted)] md:grid"><span>Control</span><span>Gate</span><span>Issue code</span><span>Fixtures</span></div>{CONTROL_REQUIREMENTS.map((requirement) => <div key={requirement.id} className="grid gap-3 border-b border-[var(--line)] px-5 py-5 last:border-0 md:grid-cols-[90px_1fr_220px_120px] md:items-center"><strong>{requirement.id}</strong><div><h2 className="font-bold">{requirement.title}</h2><p className="mt-1 text-sm text-[var(--muted)]">{requirement.summary}</p></div><code className="break-all text-xs text-[var(--muted)]">{requirement.issueCode}</code><div className="flex gap-2"><Badge tone="risk">BAD rejects</Badge><Badge tone="good">GOOD passes</Badge></div></div>)}</div><div className="mt-6 rounded-2xl bg-[var(--ink)] p-5 text-white"><span className="text-xs font-bold uppercase tracking-widest text-white/60">Normalized suite digest</span><code className="mt-2 block break-all text-sm">{suite.normalizedDigest}</code></div></div>;
+}

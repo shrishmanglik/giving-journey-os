@@ -1,0 +1,21 @@
+# dependencies
+/node_modules
+
+# Next.js
+/.next
+/out
+
+# test and local artifacts
+/coverage
+/output/playwright
+/.playwright-cli
+*.log
+
+# local environment (names only are documented)
+.env*
+!.env.example
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.tsbuildinfo
