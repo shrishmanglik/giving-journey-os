@@ -5,6 +5,7 @@ import { WorkspaceClient } from "@/components/workspace-client";
 import { evaluateFixture } from "@/src/domain/evaluator";
 import { CONTROL_FIXTURES } from "@/src/domain/fixtures";
 import { CONTROL_REQUIREMENTS } from "@/src/domain/requirements";
+import { runSyntheticNotificationJourney } from "@/src/domain/journey";
 
 const requirement = CONTROL_REQUIREMENTS[0]!;
 const scenarios = [{
@@ -16,7 +17,7 @@ const scenarios = [{
 describe("workspace journey", () => {
   it("moves from held evidence to clean review and completes recovery", async () => {
     const user = userEvent.setup();
-    render(<WorkspaceClient scenarios={scenarios} />);
+    render(<WorkspaceClient scenarios={scenarios} journey={runSyntheticNotificationJourney()} />);
     expect(screen.getByText("HELD — unsafe to advance")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Clean" }));
     expect(screen.getByText("PASS — eligible for human review")).toBeInTheDocument();

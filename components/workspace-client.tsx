@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { ControlResult } from "@/src/domain/contracts";
 import type { ControlRequirement } from "@/src/domain/requirements";
+import { advanceRecovery, type SyntheticJourney } from "@/src/domain/journey";
 
 type ScenarioPair = {
   requirement: ControlRequirement;
@@ -13,10 +14,10 @@ type ScenarioPair = {
   good: ControlResult;
 };
 
-export function WorkspaceClient({ scenarios }: { scenarios: ScenarioPair[] }) {
+export function WorkspaceClient({ scenarios, journey }: { scenarios: ScenarioPair[]; journey: SyntheticJourney }) {
   const [selectedId, setSelectedId] = useState("CP-R1");
   const [mode, setMode] = useState<"bad" | "good">("bad");
-  const [rollbackState, setRollbackState] = useState<"READY" | "ROLLED_BACK" | "RECONCILED">("READY");
+  const [recovery, setRecovery] = useState(journey.recovery);
   const selected = useMemo(
     () => scenarios.find((scenario) => scenario.requirement.id === selectedId) ?? scenarios[0]!,
     [scenarios, selectedId],
@@ -24,7 +25,9 @@ export function WorkspaceClient({ scenarios }: { scenarios: ScenarioPair[] }) {
   const result = selected[mode];
 
   function runRollback() {
-    setRollbackState((state) => (state === "READY" ? "ROLLED_BACK" : "RECONCILED"));
+    setRecovery((current) => current.state === "READY"
+      ? advanceRecovery(current, "EXECUTE", "ui-recovery-execute-v1")
+      : advanceRecovery(current, "RECONCILE", "ui-recovery-reconcile-v1"));
   }
 
   return (
@@ -99,23 +102,28 @@ export function WorkspaceClient({ scenarios }: { scenarios: ScenarioPair[] }) {
         </div>
       </section>
 
-      <aside className="grid content-start gap-5">
-        <section className="panel p-5">
+      <aside className="grid min-w-0 content-start gap-5">
+        <section className="panel min-w-0 p-5">
           <Badge tone="unknown">Synthetic sandbox</Badge>
           <h2 className="mt-4 text-lg font-bold">Human authority stays visible</h2>
           <p className="mt-2 text-sm leading-6 text-[var(--muted)]">Controls can hold or admit evidence. They cannot approve claims, spend, activation, causality, or scale.</p>
           <div className="mt-4 rounded-xl bg-[var(--wash)] p-4 text-sm"><strong>Required authority</strong><span className="mt-1 block text-[var(--muted)]">{selected.requirement.humanAuthority}</span></div>
         </section>
 
-        <section className="panel p-5" aria-labelledby="rollback-heading">
+        <section className="panel min-w-0 p-5" aria-labelledby="rollback-heading">
           <div className="flex items-center gap-2"><RotateCcw className="size-5" /><h2 id="rollback-heading" className="text-lg font-bold">Recovery drill</h2></div>
           <p className="mt-2 text-sm leading-6 text-[var(--muted)]">A compensating change is distinct from the original and only succeeds after restored-state reconciliation.</p>
           <div className="my-4 flex items-center justify-between rounded-xl border border-[var(--line)] bg-white px-3 py-3">
             <span className="text-xs font-bold uppercase tracking-widest">State</span>
-            <Badge tone={rollbackState === "RECONCILED" ? "good" : "unknown"}>{rollbackState}</Badge>
+            <Badge tone={recovery.state === "RECONCILED" ? "good" : "unknown"}>{recovery.state}</Badge>
           </div>
-          <Button variant="outline" className="w-full" onClick={runRollback} disabled={rollbackState === "RECONCILED"}>
-            {rollbackState === "READY" ? "Execute rollback" : rollbackState === "ROLLED_BACK" ? "Reconcile restored state" : "Recovery proven"}
+          <dl className="mb-4 grid min-w-0 gap-2 text-xs">
+            <div><dt className="text-[var(--muted)]">Dry run</dt><dd className="font-bold">{recovery.dryRunDecision}</dd></div>
+            <div><dt className="text-[var(--muted)]">Independent approval</dt><dd className="font-bold">{recovery.approvedBy}</dd></div>
+            <div className="min-w-0"><dt className="text-[var(--muted)]">Compensating change</dt><dd className="break-all font-mono">{recovery.compensatingChangeDigest}</dd></div>
+          </dl>
+          <Button variant="outline" className="w-full" onClick={runRollback} disabled={recovery.state === "RECONCILED"}>
+            {recovery.state === "READY" ? "Execute rollback" : recovery.state === "ROLLED_BACK" ? "Reconcile restored state" : "Recovery proven"}
           </Button>
         </section>
       </aside>

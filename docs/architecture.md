@@ -7,9 +7,9 @@ GivingJourneyOS is a deterministic-first control plane for one bounded donor or 
 ```text
 Next.js surfaces
   -> typed API routes
-    -> deterministic policy evaluator
-      -> versioned fixture and requirement contracts
-        -> receipt digests
+    -> deterministic policy evaluator + typed journey state machine
+      -> versioned fixture, lifecycle, dependency and recovery contracts
+        -> receipt and restored-state digests
 
 Future provider adapter (not connected)
   -> Supabase Postgres
@@ -23,14 +23,14 @@ The domain layer does not import UI code. API routes validate untrusted input wi
 
 | Layer | Implemented responsibility |
 |---|---|
-| Deterministic | Exact expected facts, bad/clean fixtures, decision traces, issue codes, normalized SHA-256 receipts, lifecycle and recovery state |
-| AI | Not implemented. The contract allows source-bound proposals only. |
+| Deterministic | Exact metadata/fact binding, bad/clean fixtures, goal-to-learning sequence, dependency state, decision traces, issue codes, normalized SHA-256 receipts, idempotent recovery and affected-set reconciliation |
+| AI | No runtime AI. A typed non-executable proposal record is source-bound, uncertainty-labelled, and explicitly human-accepted. |
 | Human | Claim, spend, privacy, activation, causal interpretation, rollback approval, audience expansion, and commercial decisions |
 
 ## Persistence boundary
 
-`supabase/migrations/0001_giving_journey_core.sql` defines six tenant-bound tables, enables and forces RLS on all six, denies anonymous table access, and makes evidence/audit records append-only for ordinary authenticated users. No Supabase project, live schema, or provider state is claimed.
+`supabase/migrations/0001_giving_journey_core.sql` defines six tenant-bound tables, same-tenant composite foreign keys, named-role write policies, immutable ownership columns, an independent rollback-approval RPC, enabled and forced RLS on all six tables, anonymous denial, and append-only evidence/audit records. No Supabase project, live schema, or provider state is claimed.
 
 ## Recovery
 
-The demo keeps original and compensating changes conceptually distinct. A rollback becomes successful only after the restored state is reconciled. Indeterminate outcomes remain indeterminate and require reconciliation before retry.
+The deterministic recovery service keeps original and compensating digests distinct, requires a passing dry run and an approver different from the creator, consumes stable operation keys idempotently, and only returns `RECONCILED` after the restored-state digest and complete affected set match. Indeterminate outcomes remain held before retry.

@@ -22,4 +22,18 @@ describe("Supabase RLS contract", () => {
     expect(migration).toContain("revoke update, delete on public.gj_evidence_receipts from authenticated, anon;");
     expect(migration).toContain("revoke update, delete on public.gj_audit_events from authenticated, anon;");
   });
+
+  it("binds every child relationship to the same tenant", () => {
+    expect(migration).toContain("unique (tenant_id, id)");
+    expect(migration).toContain("foreign key (tenant_id, initiative_id) references public.gj_growth_initiatives(tenant_id, id)");
+    expect(migration).toContain("foreign key (tenant_id, experiment_id) references public.gj_channel_experiments(tenant_id, id)");
+  });
+
+  it("enforces named roles and prevents direct membership or approval spoofing", () => {
+    expect(migration).toContain("create or replace function public.gj_has_tenant_role");
+    expect(migration).not.toMatch(/for all to authenticated/);
+    expect(migration).toContain("revoke insert, update, delete on public.gj_tenant_members from authenticated, anon;");
+    expect(migration).toContain("revoke update (approved_by, approval_digest) on public.gj_rollback_plans from authenticated;");
+    expect(migration).toContain("create or replace function public.gj_approve_rollback");
+  });
 });

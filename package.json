@@ -16,6 +16,9 @@
     "test": "vitest run",
     "test:controls": "vitest run tests/domain/controls.test.ts",
     "test:mutation": "vitest run tests/domain/mutation.test.ts",
+    "test:recovery": "vitest run tests/domain/journey.test.ts",
+    "test:security": "vitest run tests/domain/contract-binding.test.ts tests/domain/rls-contract.test.ts",
+    "test:accessibility": "vitest run tests/ui tests/domain/source-guards.test.ts",
     "test:ui": "vitest run tests/ui",
     "verify": "npm run typecheck && npm run lint && npm test && npm run build"
   },

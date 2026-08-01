@@ -18,12 +18,12 @@ GivingJourneyOS refuses that adjacent check. A decision advances only when the e
 
 ## Real runnable workflow
 
-1. Open one synthetic campaign-rule initiative.
-2. Exercise 12 known-bad controls and see each fail with a typed issue code.
+1. Traverse one typed synthetic notification rule from admitted initiative through goal/story traceability, vertical slice, story readiness, resolved dependency, acceptance, release, bounded rollout, enablement, and accepted post-release learning.
+2. Exercise 12 known-bad controls and see each fail with the governed typed issue code.
 3. Switch to the clean fixture and inspect the exact decision trace and SHA-256 receipt.
 4. Keep consequential authority human-owned; a pass is eligible for review, not auto-approval.
-5. Execute a distinct compensating rollback and reconcile the restored state.
-6. Inspect the proof ledger and explicit UNKNOWNs.
+5. Execute an independently approved, dry-run compensating change once; replay its operation key safely; reconcile the exact restored state.
+6. Inspect the proof ledger and commercial handoff held on UNKNOWN revenue, cost, and paid repetition.
 
 ![GivingJourneyOS workspace showing a held synthetic control and evidence trace](docs/screenshots/workspace.png)
 
@@ -32,9 +32,9 @@ GivingJourneyOS refuses that adjacent check. A decision advances only when the e
 ```text
 Next.js 16 surfaces
   -> Zod-validated API boundary
-    -> pure deterministic policy evaluator
+    -> pure deterministic policy evaluator + typed journey state machine
       -> 12 versioned controls + 24 synthetic fixtures
-        -> normalized SHA-256 decision receipts
+        -> goal/story/release/learning + idempotent recovery receipts
 
 Future persistence boundary (source only)
   -> Supabase Postgres
@@ -48,7 +48,7 @@ See [docs/architecture.md](docs/architecture.md) and the versioned migration in 
 | Layer | Boundary |
 |---|---|
 | Deterministic | Schema validation, exact expected sets, lifecycle rules, decision traces, issue codes, digests, recovery and reconciliation |
-| AI | Not implemented. The contract permits only source-linked, uncertainty-labelled proposals for human review. |
+| AI | No runtime AI. A typed source-linked, uncertainty-labelled, non-executable proposal record requires explicit human acceptance. |
 | Human | Audience/promise, claims, privacy, spend, activation, causality, rollback approval, expansion, and commercial decisions |
 
 There is no runtime AI dependency and no autonomous external action.
@@ -61,8 +61,10 @@ There is no runtime AI dependency and no autonomous external action.
 - Twelve P0 deterministic controls and 24 parseable synthetic fixtures.
 - Known-bad rejection, clean pass, exact expected-set validation, repeat digests, and detector mutation checks.
 - Typed `POST /api/v1/evaluate` and `GET /api/v1/demo` boundaries.
-- Interactive recovery drill and evidence receipt inspection.
-- Supabase schema with RLS enabled and forced on every application table; source contract only.
+- Typed `GET /api/v1/journey` goal→story→release→learning boundary.
+- Dependency sequencing, bounded AI proposal record, accepted synthetic rollout and post-release reconciliation, and held commercial handoff.
+- Idempotent interactive recovery with distinct compensation, dry-run result, independent approval, restored-state digest, and affected-set reconciliation.
+- Supabase schema with same-tenant composite foreign keys, role-scoped policies, non-reassignable ownership, approval RPC, and enabled/forced RLS on every application table; source contract only.
 - Local unit, UI journey, source guard, RLS contract, typecheck, lint, and build gates.
 
 ### Proposed / not proven
@@ -103,6 +105,9 @@ npm run lint
 npm test
 npm run test:controls
 npm run test:mutation
+npm run test:recovery
+npm run test:security
+npm run test:accessibility
 npm run build
 ```
 
