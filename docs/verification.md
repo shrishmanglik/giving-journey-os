@@ -48,4 +48,21 @@ With `next start` serving the production build:
 
 ## Proof still outside local authority
 
-The branch commit, fresh-clone result, PR URL, and GitHub Actions state are recorded only after those events occur. A source migration is not proof of a live Supabase schema, and no deployment or Supabase mutation was authorized.
+## Fresh-clone proof
+
+The public branch was cloned into a new empty directory at implementation commit `6102237045c1f939ad93b189828b03d823d95c06`.
+
+```text
+npm.cmd ci                  472 packages added; 0 vulnerabilities; exit 0
+npm.cmd run typecheck       exit 0
+npm.cmd run lint            exit 0
+npm.cmd test                5 files passed; 20 tests passed; exit 0
+npm.cmd run build           Next.js 16.2.12; 11 routes; exit 0
+next start + GET /api/v1/demo
+                            12 rejected bad; 12 passed clean; 24 total
+                            digest matched the source-worktree run
+```
+
+## Proof still outside local authority
+
+The PR URL and GitHub Actions state are recorded only after those events occur. A source migration is not proof of a live Supabase schema, and no deployment or Supabase mutation was authorized.

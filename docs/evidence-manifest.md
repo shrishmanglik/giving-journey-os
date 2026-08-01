@@ -12,7 +12,8 @@ Evidence is separated by authority class. A stronger-looking artifact never subs
 | Repeatability | VERIFIED | Local execution | `npm run test:controls` passed twice; the API suite digest was `5bd426c22cdfd8dfd82cc3758a7cb1e9858afa08c44d5b651540a856dd15b269` |
 | Responsive browser journey | VERIFIED | Local production browser | 390x844: zero horizontal overflow, zero undersized visible controls, zero console errors/warnings; hold -> pass -> rollback -> reconcile completed; screenshots in `docs/screenshots/` |
 | Typed API boundary | VERIFIED | Local production server | `/api/v1/demo` returned 12 rejected bad and 12 passed clean fixtures; `/api/v1/evaluate` rejected `CP-R1-BAD` with the bound issue code |
-| Branch and commit | PENDING | Git / GitHub | filled at closeout |
+| Branch and implementation commit | VERIFIED | Local Git and GitHub refs | `dev/giving-journey-os-initial-build`; implementation proof commit `6102237045c1f939ad93b189828b03d823d95c06` |
+| Fresh-clone reproducibility | VERIFIED | Local clone of GitHub branch | Fresh clone of `6102237045c1f939ad93b189828b03d823d95c06`: `npm ci`, typecheck, lint, 5 files / 20 tests, build, and production API journey passed |
 | Pull request | PENDING | GitHub | filled at closeout |
 | Hosted CI | PENDING | GitHub Actions | one PR validation permitted; zero-step or billing-blocked is not green proof |
 | Deployment | NOT AUTHORIZED | Provider | no deployment requested or performed |
